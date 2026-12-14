@@ -86,16 +86,22 @@ workflow PIPELINE_INITIALISATION {
     // Create channel from input file provided through params.input
     //
     def samplesheet = samplesheetToList(input, "${projectDir}/assets/samplesheet_schema.json")
-    // each entry: [ meta, [assemblies], [reads] ]
 
     ch_reads = channel.fromList(samplesheet)
-        .map { meta, _assemblies, reads -> tuple(meta, reads) }
+        .filter { meta, _file -> meta.type == "pacbio" }
+        .toList()
+        .map { rows ->
+            tuple([ id: params.analysis_set_id ], rows.collect { _meta, file_path -> file(file_path) })
+        }
 
     ch_assemblies = channel.fromList(samplesheet)
-        .flatMap { meta, assemblies, _reads ->
+        .filter { meta, file -> meta.type in ["primary", "haplotype"] }
+        .toList()
+        .flatMap { rows ->
             // INSERT THE idx, EFFECTIVELY THE HAP NUMBER
-            assemblies.withIndex().collect { assembly, idx ->
-                tuple(meta + [ idx: idx ], file(assembly))
+            rows.withIndex().collect { row, idx ->
+                def (meta, file_path) = row
+                tuple(meta + [ analysis_set_id: params.analysis_set_id, idx: idx, id: params.analysis_set_id + "_" + meta.file_id ], file(file_path))
             }
         }
 

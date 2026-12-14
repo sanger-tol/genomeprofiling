@@ -74,7 +74,8 @@ workflow GENOMEPROFILING {
     // MODULE: RUN GENOMESCOPE2 TO GENERATE GENOME SCOPE PLOTS
     //
     GENOMESCOPE2(
-        FASTK_HISTEX.out.hist.filter { _meta, _hist -> run_genomescope}
+        //FASTK_HISTEX.out.hist.filter { _meta, _hist -> run_genomescope}
+        channel.empty()
     )
 
 
@@ -105,19 +106,18 @@ workflow GENOMEPROFILING {
 
 
     def assembly_data = FASTA_CLEAN_FAIDX.out.reference
-        .map { meta, fasta ->
-            def new_meta = meta - meta.subMap(['idx'])
-            tuple(new_meta, meta.idx, fasta)
+        .map { meta, file ->
+            [meta.analysis_set_id, meta, file]
         }
         .groupTuple(by: 0)
-        .map { meta_base, indices, fastas ->
-            // Sort by index
-            def sorted = [indices, fastas].transpose()
-                .sort { it -> it[0] }
-                .collect { meta, file -> file }
-            tuple(meta_base, sorted)
+        .map { analysis_set_id, metas, files ->
+            // Find the primary metadata and collect all files
+            def primary_meta = metas.find { it.type == 'primary' }
+            def new_meta = [id: analysis_set_id]
+            [new_meta, files.flatten()]
         }
 
+    assembly_data.view { "assembly data: $it" }
 
     //
     // SUBWORKFLOW: GENOMESTATISTICS RUNS ASMSTATS AND GFSTATS

@@ -12,6 +12,26 @@
             "description": "Define where the pipeline should find input data and save output data.",
             "required": ["input"],
             "properties": {
+                "analysis_set_id": {
+                    "type": "string",
+                    "description": "Name of the run (used to name outputs)"
+                },
+                "ploidy": {
+                    "type": "integer",
+                    "description": "Ploidy of the genome (number of chromosomes)"
+                },
+                "initial_coverage": {
+                    "type": "integer",
+                    "description": "Initial coverage of the genome (Used to modify the smudgeplots)"
+                },
+                "kmer_length": {
+                    "type": "integer",
+                    "description": "K-mer size for genome analysis"
+                },
+                "primary_assembly": {
+                    "type": "string",
+                    "description": "Path to the primary assembly"
+                },
                 "input": {
                     "type": "string",
                     "description": "Samplesheet path",

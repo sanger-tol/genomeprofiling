@@ -153,108 +153,117 @@ workflow {
     desc_file                   = SANGERTOL_GENOMEPROFILING.out.desc_file
 }
 
+def getSavePath(meta) {
+    def pipeline_name = workflow.manifest.name.split('/')[-1]
+    def pipeline_version = workflow.manifest.version
+    def run_date = workflow.start.format('yyyy-MM-dd')
+    return "${params.analysis_set_id}/pipelines/${pipeline_name}/${pipeline_name}-v${pipeline_version}-${run_date}/${meta.id}"
+}
+
+
 output {
+    // NOTE: VARIABLES CAN'T BE SET IN THE OUTPUT BLOCK
 
     // NOTE: EARLY IN THE PIPELINE idx IS USED TO DENOTE HAPLOTYPE
     //       ASSUMING HAPLOTYPE 0 IS THE REFERENCE
     fasta_fai {
-        path { meta, _file -> "${meta.id}_hap${meta.idx}/fasta_data/"}
+        path { meta, _file -> "${getSavePath(meta)}/${meta.id}/fasta_data/"}
     }
 
     fasta_file {
-        path { meta, _file -> "${meta.id}_hap${meta.idx}/fasta_data/"}
+        path { meta, _file -> "${getSavePath(meta)}/${meta.id}/fasta_data/"}
     }
 
     sizes_file {
-        path { meta, _file -> "${meta.id}_hap${meta.idx}/fasta_data/"}
+        path { meta, _file -> "${getSavePath(meta)}/${meta.id}/fasta_data/"}
     }
 
     dict_file {
-        path { meta, _file -> "${meta.id}_hap${meta.idx}/fasta_data/"}
+        path { meta, _file -> "${getSavePath(meta)}/${meta.id}/fasta_data/"}
     }
 
     desc_file {
-        path { meta, _file -> "${meta.id}_hap${meta.idx}/fasta_data/"}
+        path { meta, _file -> "${getSavePath(meta)}/${meta.id}/fasta_data/"}
     }
 
     gs_stats {
-        path { meta, _file -> "${meta.id}_${meta._hap}/statistics/"}
+        path { meta, _file -> "${getSavePath(meta)}/${meta.id}/statistics/"}
     }
 
     gs_asmstats {
-        path { meta, _file -> "${meta.id}_${meta._hap}/statistics/"}
+        path { meta, _file -> "${getSavePath(meta)}/${meta.id}/statistics/"}
     }
 
     gs_gfastats {
-        path { meta, _file -> "${meta.id}_${meta._hap}/statistics/"}
+        path { meta, _file -> "${getSavePath(meta)}/${meta.id}/statistics/"}
     }
 
     gs_merqury {
-        path { meta, _file -> "${meta.id}_${meta._hap}/merqury/"}
+        path { meta, _file -> "${getSavePath(meta)}/${meta.id}/merqury/"}
     }
 
     gs_merqury_phased_stats {
-        path { meta, _file -> "${meta.id}_${meta._hap}/merqury/"}
+        path { meta, _file -> "${getSavePath(meta)}/${meta.id}/merqury/"}
     }
 
     gs_merqury_qv {
-        path { meta, _file -> "${meta.id}_${meta._hap}/merqury/"}
+        path { meta, _file -> "${getSavePath(meta)}/${meta.id}/merqury/"}
     }
 
     gs_merqury_completeness {
-        path { meta, _file -> "${meta.id}_${meta._hap}/merqury/"}
+        path { meta, _file -> "${getSavePath(meta)}/${meta.id}/merqury/"}
     }
 
     gs_merqury_images {
-        path { meta, _file -> "${meta.id}_${meta._hap}/merqury/"}
+        path { meta, _file -> "${getSavePath(meta)}/${meta.id}/merqury/"}
     }
 
     fastk_ktabs {
-        path { meta, _files -> "${meta.id}_ALL/fastk/"}
+        path { meta, _files -> "${getSavePath(meta)}/${meta.id}_ALL/fastk/"}
     }
 
     fastk_hist {
-        path { meta, _file -> "${meta.id}_ALL/fastk/"}
+        path { meta, _file -> "${getSavePath(meta)}/${meta.id}_ALL/fastk/"}
     }
 
     genomescope_lin_plot {
-        path { meta, _file -> "${meta.id}_ALL/genomescope/"}
+        path { meta, _file -> "${getSavePath(meta)}/${meta.id}_ALL/genomescope/"}
     }
 
     genomescope_trans_lin_plot {
-        path { meta, _file -> "${meta.id}_ALL/genomescope/"}
+        path { meta, _file -> "${getSavePath(meta)}/${meta.id}_ALL/genomescope/"}
     }
 
     genomescope_log_plot {
-        path { meta, _file -> "${meta.id}_ALL/genomescope/"}
+        path { meta, _file -> "${getSavePath(meta)}/${meta.id}_ALL/genomescope/"}
     }
 
     genomescope_trans_log_plot {
-        path { meta, _file -> "${meta.id}_ALL/genomescope/"}
+        path { meta, _file -> "${getSavePath(meta)}/${meta.id}_ALL/genomescope/"}
     }
 
     genomescope_model {
-        path { meta, _file -> "${meta.id}_ALL/genomescope/"}
+        path { meta, _file -> "${getSavePath(meta)}/${meta.id}_ALL/genomescope/"}
     }
 
     genomescope_summary {
-        path { meta, _file -> "${meta.id}_ALL/genomescope/"}
+        path { meta, _file -> "${getSavePath(meta)}/${meta.id}_ALL/genomescope/"}
     }
 
     genomescope_json_report {
-        path { meta, _file -> "${meta.id}_ALL/genomescope/"}
+        path { meta, _file -> "${getSavePath(meta)}/${meta.id}_ALL/genomescope/"}
     }
 
     smudgeplot_report {
-        path { meta, _file -> "${meta.id}_ALL/smudgeplot/"}
+        path { meta, _file -> "${getSavePath(meta)}/${meta.id}_ALL/smudgeplot/"}
     }
 
     smudgeplot_png {
-        path { meta, _file -> "${meta.id}_ALL/smudgeplot/"}
+        path { meta, _file -> "${getSavePath(meta)}/${meta.id}_ALL/smudgeplot/"}
     }
 
     smudgeplot_centrality_txt {
-        path { meta, _file -> "${meta.id}_ALL/smudgeplot/"}
+        path { meta, _file -> "${getSavePath(meta)}/${meta.id}_ALL/smudgeplot/"}
     }
 }
 
