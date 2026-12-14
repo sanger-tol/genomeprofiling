@@ -1,6 +1,0 @@
-analysis_set_id: ohVazPour4.1
-ploidy: 2
-initial_coverage: 50
-kmer_length: 31
-input: /lustre/scratch124/tol/teams/tola/users/dp24/hapmapstat/sanger-tol-fastk_genome_statistics/assets/samplesheet.csv
-notes: "biospecimen_id/read_accession, SAMEA1234/ERR1234 - for the reads - GCA - for the assemblies"
