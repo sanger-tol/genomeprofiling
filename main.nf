@@ -52,15 +52,12 @@ workflow SANGERTOL_GENOMEPROFILING {
     )
 
     emit:
-    gs_stats                    = GENOMEPROFILING.out.gs_stats
-    gs_asmstats                 = GENOMEPROFILING.out.gs_asmstats
-    gs_gfastats                 = GENOMEPROFILING.out.gs_gfastats
     gs_merqury                  = GENOMEPROFILING.out.gs_merqury
     gs_merqury_qv               = GENOMEPROFILING.out.gs_merqury_qv
     gs_merqury_completeness     = GENOMEPROFILING.out.gs_merqury_completeness
     gs_merqury_phased_stats     = GENOMEPROFILING.out.gs_merqury_phased_stats
     gs_merqury_images           = GENOMEPROFILING.out.gs_merqury_images
-    fastk_ktabs                 = GENOMEPROFILING.out.fastk_ktabs
+    fastk_ktabs                 = GENOMEPROFILING.out.fastk_ktabs // Question about whether we need to be outputting the fastk output. For discussion
     fastk_hist                  = GENOMEPROFILING.out.fastk_hist
     genomescope_lin_plot        = GENOMEPROFILING.out.genomescope_lin_plot
     genomescope_trans_lin_plot  = GENOMEPROFILING.out.genomescope_trans_lin_plot
@@ -72,11 +69,6 @@ workflow SANGERTOL_GENOMEPROFILING {
     smudgeplot_report           = GENOMEPROFILING.out.smudgeplot_report
     smudgeplot_png              = GENOMEPROFILING.out.smudgeplot_png
     smudgeplot_centrality_txt   = GENOMEPROFILING.out.smudgeplot_centrality_txt
-    fasta_fai                   = GENOMEPROFILING.out.input_fai_cleaned
-    fasta_file                  = GENOMEPROFILING.out.input_fasta_cleaned
-    sizes_file                  = GENOMEPROFILING.out.input_sizes_cleaned
-    dict_file                   = GENOMEPROFILING.out.input_dict_cleaned
-    desc_file                   = GENOMEPROFILING.out.input_desc_cleaned
 }
 /*
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -126,9 +118,6 @@ workflow {
     )
 
     publish:
-    gs_stats                    = SANGERTOL_GENOMEPROFILING.out.gs_stats
-    gs_asmstats                 = SANGERTOL_GENOMEPROFILING.out.gs_asmstats
-    gs_gfastats                 = SANGERTOL_GENOMEPROFILING.out.gs_gfastats
     gs_merqury                  = SANGERTOL_GENOMEPROFILING.out.gs_merqury
     gs_merqury_qv               = SANGERTOL_GENOMEPROFILING.out.gs_merqury_qv
     gs_merqury_completeness     = SANGERTOL_GENOMEPROFILING.out.gs_merqury_completeness
@@ -146,18 +135,15 @@ workflow {
     smudgeplot_report           = SANGERTOL_GENOMEPROFILING.out.smudgeplot_report
     smudgeplot_png              = SANGERTOL_GENOMEPROFILING.out.smudgeplot_png
     smudgeplot_centrality_txt   = SANGERTOL_GENOMEPROFILING.out.smudgeplot_centrality_txt
-    fasta_fai                   = SANGERTOL_GENOMEPROFILING.out.fasta_fai
-    fasta_file                  = SANGERTOL_GENOMEPROFILING.out.fasta_file
-    sizes_file                  = SANGERTOL_GENOMEPROFILING.out.sizes_file
-    dict_file                   = SANGERTOL_GENOMEPROFILING.out.dict_file
-    desc_file                   = SANGERTOL_GENOMEPROFILING.out.desc_file
 }
 
+//Output path structure should be determined by the scheduler - for now the pipeline outputs should be under a folder called "genomeprofiling" and the runstats under "pipeline_info"
 def getSavePath(meta) {
-    def pipeline_name = workflow.manifest.name.split('/')[-1]
-    def pipeline_version = workflow.manifest.version
-    def run_date = workflow.start.format('yyyy-MM-dd')
-    return "${params.analysis_set_id}/pipelines/${pipeline_name}/${pipeline_name}-v${pipeline_version}-${run_date}/${meta.id}"
+//    def pipeline_name = workflow.manifest.name.split('/')[-1]
+//    def pipeline_version = workflow.manifest.version
+//    def run_date = workflow.start.format('yyyy-MM-dd')
+//    return "${params.analysis_set_id}/pipelines/${pipeline_name}/${pipeline_name}-v${pipeline_version}-${run_date}/${meta.id}"
+    return "genomeprofiling"
 }
 
 
@@ -166,38 +152,7 @@ output {
 
     // NOTE: EARLY IN THE PIPELINE idx IS USED TO DENOTE HAPLOTYPE
     //       ASSUMING HAPLOTYPE 0 IS THE REFERENCE
-    fasta_fai {
-        path { meta, _file -> "${getSavePath(meta)}/${meta.id}/fasta_data/"}
-    }
-
-    fasta_file {
-        path { meta, _file -> "${getSavePath(meta)}/${meta.id}/fasta_data/"}
-    }
-
-    sizes_file {
-        path { meta, _file -> "${getSavePath(meta)}/${meta.id}/fasta_data/"}
-    }
-
-    dict_file {
-        path { meta, _file -> "${getSavePath(meta)}/${meta.id}/fasta_data/"}
-    }
-
-    desc_file {
-        path { meta, _file -> "${getSavePath(meta)}/${meta.id}/fasta_data/"}
-    }
-
-    gs_stats {
-        path { meta, _file -> "${getSavePath(meta)}/${meta.id}/statistics/"}
-    }
-
-    gs_asmstats {
-        path { meta, _file -> "${getSavePath(meta)}/${meta.id}/statistics/"}
-    }
-
-    gs_gfastats {
-        path { meta, _file -> "${getSavePath(meta)}/${meta.id}/statistics/"}
-    }
-
+    
     gs_merqury {
         path { meta, _file -> "${getSavePath(meta)}/${meta.id}/merqury/"}
     }
