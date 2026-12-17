@@ -88,7 +88,7 @@ workflow PIPELINE_INITIALISATION {
     def samplesheet = samplesheetToList(input, "${projectDir}/assets/samplesheet_schema.json")
 
     ch_reads = channel.fromList(samplesheet)
-        .filter { meta, _file -> meta.type == "pacbio" }
+        .filter { meta, _file -> meta.type in ["pacbio","ont"] }
         .toList()
         .map { rows ->
             tuple([ id: params.analysis_set_id ], rows.collect { _meta, file_path -> file(file_path) })
