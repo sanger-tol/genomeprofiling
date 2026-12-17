@@ -110,10 +110,17 @@ workflow GENOMEPROFILING {
         }
         .groupTuple(by: 0)
         .map { analysis_set_id, metas, files ->
-            // Find the primary metadata and collect all files
-            def primary_meta = metas.find { it.type == 'primary' }
             def new_meta = [id: analysis_set_id]
-            [new_meta, files.flatten()]
+            def sorted_pairs = metas.withIndex()
+                .collect { meta_entry, original_idx -> [meta_entry, files[original_idx]] }
+                .sort { left, right -> left[0].idx <=> right[0].idx }
+            def sorted_files = sorted_pairs.collect { _meta_entry, file_entry -> file_entry }.flatten()
+            def assembly_names = sorted_pairs.collect { meta_entry, _file_entry -> meta_entry.assembly_name }
+            def assembly_mode = sorted_pairs[0][0].assembly_mode
+            [new_meta + [
+                assembly_mode: assembly_mode,
+                assembly_names: assembly_names
+            ], sorted_files]
         }
 
     assembly_data.view { "assembly data: $it" }
