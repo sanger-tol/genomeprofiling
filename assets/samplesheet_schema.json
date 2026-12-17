@@ -14,8 +14,15 @@
             },
             "file_type": {
                 "type": "string",
-                "enum": ["primary", "haplotype", "pacbio", "ont"],
-                "description": "Type of the sample. primary/haplotype for assemblies in (gzipped) fasta format, pacbio/ont in for long-read sequencing data in (gzipped) fast(a|q) or bam format.",
+                "anyOf": [
+                    {
+                        "enum": ["primary", "alternate", "pacbio", "ont"]
+                    },
+                    {
+                        "pattern": "^hap[1-9][0-9]*$"
+                    }
+                ],
+                "description": "Type of the sample: primary, alternate or hap1-hapN for assemblies in (gzipped) fasta format, pacbio/ont in for long-read sequencing data in (gzipped) fast(a|q) or bam format.",
                 "meta": "type"
             },
             "file_path": {
