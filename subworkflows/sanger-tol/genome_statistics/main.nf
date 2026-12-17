@@ -30,7 +30,8 @@ workflow GENOME_STATISTICS {
             asms
                 .withIndex()
                 .collect { asm, idx ->
-                    def meta_new = meta + [_hap: "hap${idx + 1}"]
+                    def assembly_name = meta.assembly_names ? meta.assembly_names[idx] : "hap${idx + 1}"
+                    def meta_new = meta + [_hap: assembly_name]
                     return [meta_new, asm]
                 }
         }
@@ -78,19 +79,56 @@ workflow GENOME_STATISTICS {
     //
     // Module: assess kmer completeness/QV using MerquryFK.
     //
-    ch_merquryfk_asm_input = ch_assemblies
-        .combine(ch_fastk, by: 0)
-        .flatMap { meta, asms, fk_hist, fk_ktabs, mat_ktabs, pat_ktabs ->
-            if (asms.size() <= 2) {
-                [[meta + [_hap: "hap1"], asms[0], asms.drop(1), fk_hist, fk_ktabs, mat_ktabs, pat_ktabs]]
+    def keyed_assemblies = ch_assemblies
+        .map { meta, asms ->
+            tuple(meta.id, meta, asms)
+        }
+
+    def keyed_fastk = ch_fastk
+        .map { meta, fk_hist, fk_ktabs, mat_ktabs, pat_ktabs ->
+            tuple(meta.id, meta, fk_hist, fk_ktabs, mat_ktabs, pat_ktabs)
+        }
+
+    ch_merquryfk_asm_input = keyed_assemblies
+        .join(keyed_fastk, by: 0)
+        .map { _id, assembly_meta, asms, _fastk_meta,
+               fk_hist, fk_ktabs, mat_ktabs, pat_ktabs ->
+            tuple(assembly_meta, asms, fk_hist, fk_ktabs,
+                  mat_ktabs, pat_ktabs)
+        }
+        .flatMap { meta, asms, fk_hist, fk_ktabs,
+                   mat_ktabs, pat_ktabs ->
+            // Existing Merqury run generation
+            def assembly_names = meta.assembly_names ?: asms.withIndex().collect { _asm, idx -> "hap${idx + 1}" }
+            def merqury_inputs = asms.withIndex().collect { asm, idx ->
+                [meta + [_hap: assembly_names[idx]], asm, [], fk_hist, fk_ktabs, mat_ktabs, pat_ktabs]
             }
-            else {
-                asms
-                    .withIndex()
-                    .collect { asm, idx ->
-                        [meta + [_hap: "hap${idx + 1}"], asm, asms - [asm], fk_hist, fk_ktabs, mat_ktabs, pat_ktabs]
-                    }
+
+            if (asms.size() > 1) {
+                if (meta.assembly_mode == "primary_alternate") {
+                    merqury_inputs << [
+                        meta + [_hap: "primary_alternate"],
+                        asms[0],
+                        asms.drop(1),
+                        fk_hist,
+                        fk_ktabs,
+                        mat_ktabs,
+                        pat_ktabs
+                    ]
+                } else if (meta.assembly_mode == "haplotypes") {
+                    merqury_inputs << [
+                        meta + [_hap: "haplotype_combined"],
+                        asms[0],
+                        asms.drop(1),
+                        fk_hist,
+                        fk_ktabs,
+                        mat_ktabs,
+                        pat_ktabs
+                    ]
+                }
             }
+
+            merqury_inputs
         }
         .multiMap { meta, pri, alt, fk_hist, fk_ktabs, mat_ktabs, pat_ktabs ->
             asms: [meta, fk_hist, fk_ktabs, pri, alt]

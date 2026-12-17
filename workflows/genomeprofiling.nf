@@ -74,8 +74,7 @@ workflow GENOMEPROFILING {
     // MODULE: RUN GENOMESCOPE2 TO GENERATE GENOME SCOPE PLOTS
     //
     GENOMESCOPE2(
-        //FASTK_HISTEX.out.hist.filter { _meta, _hist -> run_genomescope}
-        channel.empty()
+        FASTK_HISTEX.out.hist.filter { _meta, _hist -> run_genomescope}
     )
 
 
@@ -111,17 +110,25 @@ workflow GENOMEPROFILING {
         }
         .groupTuple(by: 0)
         .map { analysis_set_id, metas, files ->
-            // Find the primary metadata and collect all files
-            def primary_meta = metas.find { it.type == 'primary' }
             def new_meta = [id: analysis_set_id]
-            [new_meta, files.flatten()]
+            def sorted_pairs = metas.withIndex()
+                .collect { meta_entry, original_idx -> [meta_entry, files[original_idx]] }
+                .sort { left, right -> left[0].idx <=> right[0].idx }
+            def sorted_files = sorted_pairs.collect { _meta_entry, file_entry -> file_entry }.flatten()
+            def assembly_names = sorted_pairs.collect { meta_entry, _file_entry -> meta_entry.assembly_name }
+            def assembly_mode = sorted_pairs[0][0].assembly_mode
+            [new_meta + [
+                assembly_mode: assembly_mode,
+                assembly_names: assembly_names
+            ], sorted_files]
         }
 
     assembly_data.view { "assembly data: $it" }
 
     //
-    // SUBWORKFLOW: GENOMESTATISTICS RUNS ASMSTATS AND GFSTATS
-    //              BUSCO WILL NOT BE USED FOR THIS CONTEXT
+    // SUBWORKFLOW: GENOMESTATISTICS RUNS MERQURYFK
+    //              ASMSTATS, GFASTATS AND BUSCO WILL NOT BE USED FOR THIS CONTEXT
+    //              COULD JUST REPLACE THIS WITH THE MERQURYFK NF-CORE MODULE - NEED TO BE SURE ABOUT THE HAPLOTYPES
     //
     GENOME_STATISTICS(
         assembly_data,
@@ -163,9 +170,6 @@ workflow GENOMEPROFILING {
         )
 
     emit:
-    gs_stats                    = GENOME_STATISTICS.out.stats
-    gs_asmstats                 = GENOME_STATISTICS.out.asmstats
-    gs_gfastats                 = GENOME_STATISTICS.out.gfastats
     gs_merqury                  = GENOME_STATISTICS.out.merqury
     gs_merqury_qv               = GENOME_STATISTICS.out.merqury_qv
     gs_merqury_completeness     = GENOME_STATISTICS.out.merqury_completeness
@@ -183,11 +187,6 @@ workflow GENOMEPROFILING {
     smudgeplot_report           = SMUDGEPLOT_ALL.out.smudge_report
     smudgeplot_png              = SMUDGEPLOT_ALL.out.png
     smudgeplot_centrality_txt   = SMUDGEPLOT_ALL.out.centrality_txt
-    input_fasta_cleaned         = FASTA_CLEAN_FAIDX.out.reference
-    input_fai_cleaned           = FASTA_CLEAN_FAIDX.out.fai
-    input_sizes_cleaned         = FASTA_CLEAN_FAIDX.out.sizes
-    input_dict_cleaned          = FASTA_CLEAN_FAIDX.out.dict
-    input_desc_cleaned          = FASTA_CLEAN_FAIDX.out.sequence_description
 
     versions                    = ch_collated_versions                 // channel: [ path(versions.yml) ]
 }

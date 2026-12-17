@@ -88,20 +88,86 @@ workflow PIPELINE_INITIALISATION {
     def samplesheet = samplesheetToList(input, "${projectDir}/assets/samplesheet_schema.json")
 
     ch_reads = channel.fromList(samplesheet)
-        .filter { meta, _file -> meta.type == "pacbio" }
+        .filter { meta, _file -> meta.type in ["pacbio","ont"] }
         .toList()
         .map { rows ->
             tuple([ id: params.analysis_set_id ], rows.collect { _meta, file_path -> file(file_path) })
         }
 
     ch_assemblies = channel.fromList(samplesheet)
-        .filter { meta, file -> meta.type in ["primary", "haplotype"] }
+        .filter { meta, file ->
+            meta.type in ["primary", "alternate"] || meta.type ==~ /^hap[1-9][0-9]*$/
+        }
         .toList()
         .flatMap { rows ->
-            // INSERT THE idx, EFFECTIVELY THE HAP NUMBER
-            rows.withIndex().collect { row, idx ->
-                def (meta, file_path) = row
-                tuple(meta + [ analysis_set_id: params.analysis_set_id, idx: idx, id: params.analysis_set_id + "_" + meta.file_id ], file(file_path))
+            def primary_rows = rows.findAll { meta, _file -> meta.type == "primary" }
+            def alternate_rows = rows.findAll { meta, _file -> meta.type == "alternate" }
+            def haplotype_rows = rows.findAll { meta, _file ->
+                meta.type ==~ /^hap[1-9][0-9]*$/
+            }
+
+            if (alternate_rows && haplotype_rows) {
+                error("Error: Cannot mix primary/alternate assemblies with haplotype assemblies")
+            }
+
+            if (alternate_rows) {
+                if (primary_rows.size() != 1) {
+                    error("Error: Primary/alternate mode requires exactly one primary assembly")
+                }
+
+                def ordered_rows = primary_rows + alternate_rows
+                ordered_rows.withIndex().collect { row, idx ->
+                    def (meta, file_path) = row
+                    def assembly_name = idx == 0 ? "primary" : "alternate${idx}"
+                    tuple(
+                        meta + [
+                            analysis_set_id: params.analysis_set_id,
+                            idx: idx,
+                            assembly_name: assembly_name,
+                            assembly_mode: "primary_alternate",
+                            id: params.analysis_set_id + "_" + meta.file_id
+                        ],
+                        file(file_path)
+                    )
+                }
+            } else if (haplotype_rows) {
+                def ordered_rows = haplotype_rows.sort { left, right ->
+                    def left_number = (left[0].type =~ /^hap([1-9][0-9]*)$/)[0][1] as int
+                    def right_number = (right[0].type =~ /^hap([1-9][0-9]*)$/)[0][1] as int
+                    left_number <=> right_number
+                }
+
+                if (ordered_rows[0][0].type != "hap1") {
+                    error("Error: Haplotype mode requires a hap1 assembly")
+                }
+
+                ordered_rows.withIndex().collect { row, idx ->
+                    def (meta, file_path) = row
+                    tuple(
+                        meta + [
+                            analysis_set_id: params.analysis_set_id,
+                            idx: idx,
+                            assembly_name: meta.type,
+                            assembly_mode: "haplotypes",
+                            id: params.analysis_set_id + "_" + meta.file_id
+                        ],
+                        file(file_path)
+                    )
+                }
+            } else if (primary_rows) {
+                def (meta, file_path) = primary_rows[0]
+                [tuple(
+                    meta + [
+                        analysis_set_id: params.analysis_set_id,
+                        idx: 0,
+                        assembly_name: "primary",
+                        assembly_mode: "primary_alternate",
+                        id: params.analysis_set_id + "_" + meta.file_id
+                    ],
+                    file(file_path)
+                )]
+            } else {
+                error("Error: The samplesheet contains no assembly")
             }
         }
 

@@ -1,0 +1,4 @@
+sample_id,file_type,file_path
+GCA_964016995.1,haplotype,/lustre/scratch122/tol/data/d/7/f/e/0/0/Haliclona_indistincta/assembly/release/GCA_964016995.1/insdc/GCA_964016995.1.fa.gz
+GCA_964017065.1,primary,/lustre/scratch122/tol/data/d/7/f/e/0/0/Haliclona_indistincta/assembly/release/GCA_964017065.1/insdc/GCA_964017065.1.fa.gz
+SAMEA8579679/ERR12666651,pacbio,/lustre/scratch122/tol/data/d/7/f/e/0/0/Haliclona_indistincta/genomic_data/odHalIndi2/pacbio/m84098_240119_113236_s1.ccs.bc2030.rmdup.bam
