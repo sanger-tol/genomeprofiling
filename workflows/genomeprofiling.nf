@@ -74,8 +74,7 @@ workflow GENOMEPROFILING {
     // MODULE: RUN GENOMESCOPE2 TO GENERATE GENOME SCOPE PLOTS
     //
     GENOMESCOPE2(
-        //FASTK_HISTEX.out.hist.filter { _meta, _hist -> run_genomescope}
-        channel.empty()
+        FASTK_HISTEX.out.hist.filter { _meta, _hist -> run_genomescope}
     )
 
 
@@ -120,8 +119,9 @@ workflow GENOMEPROFILING {
     assembly_data.view { "assembly data: $it" }
 
     //
-    // SUBWORKFLOW: GENOMESTATISTICS RUNS ASMSTATS AND GFSTATS
-    //              BUSCO WILL NOT BE USED FOR THIS CONTEXT
+    // SUBWORKFLOW: GENOMESTATISTICS RUNS MERQURYFK
+    //              ASMSTATS, GFASTATS AND BUSCO WILL NOT BE USED FOR THIS CONTEXT
+    //              COULD JUST REPLACE THIS WITH THE MERQURYFK NF-CORE MODULE - NEED TO BE SURE ABOUT THE HAPLOTYPES
     //
     GENOME_STATISTICS(
         assembly_data,
@@ -163,9 +163,6 @@ workflow GENOMEPROFILING {
         )
 
     emit:
-    gs_stats                    = GENOME_STATISTICS.out.stats
-    gs_asmstats                 = GENOME_STATISTICS.out.asmstats
-    gs_gfastats                 = GENOME_STATISTICS.out.gfastats
     gs_merqury                  = GENOME_STATISTICS.out.merqury
     gs_merqury_qv               = GENOME_STATISTICS.out.merqury_qv
     gs_merqury_completeness     = GENOME_STATISTICS.out.merqury_completeness
@@ -183,11 +180,6 @@ workflow GENOMEPROFILING {
     smudgeplot_report           = SMUDGEPLOT_ALL.out.smudge_report
     smudgeplot_png              = SMUDGEPLOT_ALL.out.png
     smudgeplot_centrality_txt   = SMUDGEPLOT_ALL.out.centrality_txt
-    input_fasta_cleaned         = FASTA_CLEAN_FAIDX.out.reference
-    input_fai_cleaned           = FASTA_CLEAN_FAIDX.out.fai
-    input_sizes_cleaned         = FASTA_CLEAN_FAIDX.out.sizes
-    input_dict_cleaned          = FASTA_CLEAN_FAIDX.out.dict
-    input_desc_cleaned          = FASTA_CLEAN_FAIDX.out.sequence_description
 
     versions                    = ch_collated_versions                 // channel: [ path(versions.yml) ]
 }
