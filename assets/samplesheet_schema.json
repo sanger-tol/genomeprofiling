@@ -9,26 +9,26 @@
         "properties": {
             "sample_id": {
                 "type": "string",
-                "description": "Accession number of the sample",
+                "description": "Accession ID of the given file. This should be the GCA accession for a genome assembly. For reads it should have the format SAMEAxxxx/ERRxxxx where the SAMEA corresponds to the biospecimen accession, and the ERR the run accession",
                 "meta": "file_id"
             },
             "file_type": {
                 "type": "string",
-                "enum": ["primary", "haplotype", "pacbio"],
-                "description": "Type of the sample",
+                "enum": ["primary", "haplotype", "pacbio", "ont"],
+                "description": "Type of the sample. primary/haplotype for assemblies in (gzipped) fasta format, pacbio/ont in for long-read sequencing data in (gzipped) fast(a|q) or bam format.",
                 "meta": "type"
             },
             "file_path": {
                 "type": "string",
-                "description": "Path to an assembly (primary/haplotype) or long-read (pacbio) file"
+                "description": "Path to an assembly (primary/haplotype) or long-read (pacbio/ont) file."
             }
         },
         "required": ["sample_id", "file_type", "file_path"],
         "allOf": [
             {
-                "if": { "properties": { "file_type": { "const": "pacbio" } } },
-                "then": { "properties": { "file_path": { "pattern": "^.*(fasta|fastq)(\\.gz)?$" } } },
-                "else": { "properties": { "file_path": { "pattern": "^.*(fa|fasta)(\\.gz)?$" } } }
+                "if": { "properties": { "file_type": { "enum": ["pacbio", "ont"] } } },
+                "then": { "properties": { "file_path": { "pattern": "^.*\\.(bam|sam|cram|fasta|fastq)(\\.gz)?$" } } },
+                "else": { "properties": { "file_path": { "pattern": "^.*\\.(fa|fasta)(\\.gz)?$" } } }
             }
         ]
     }
